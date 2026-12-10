@@ -1445,8 +1445,14 @@ export function App() {
           />
         ) : (
           <>
-            {/* Scene stage — status lives on nameplates under each sprite */}
-            <section className="relative mt-2 min-h-0 flex-1 overflow-hidden rounded-[var(--radius)] bg-[var(--surface)] shadow-sm">
+            {/* Scene stage — status lives on nameplates under each sprite.
+                The board no longer stretches to the bottom of the screen:
+                its height is capped so its lower edge is dragged up until
+                the chat gradient (same size as before) starts right
+                underneath the party cards, and the sage area below belongs
+                to the decision carousel. The deeper drop shadow sells it
+                as a screen hovering over that carousel. */}
+            <section className="relative mt-2 h-[min(clamp(430px,64dvh,545px),calc(100dvh-176px))] shrink-0 overflow-hidden rounded-[var(--radius)] bg-[var(--surface)] shadow-[0_20px_30px_rgba(29,43,33,0.24)]">
               <div className="pointer-events-none absolute inset-x-0 top-8 z-20 flex flex-col items-center gap-1">
                 {floaters.map((f) => (
                   <span
@@ -1705,8 +1711,9 @@ export function App() {
               )}
             </section>
 
-            {/* Decision keyring — docked right under the fight */}
-            <div className="pb-1 pt-2">
+            {/* Decision keyring — centered in whatever sage area the
+                lifted board leaves behind, not stuck to the bottom edge. */}
+            <div className="flex min-h-0 flex-1 items-center">
               {state.inCombat ? (
                 state.awaitingEnemy || busy ? (
                   // Not a button: the enemy turn resolves on its own after
@@ -2269,10 +2276,11 @@ function Keyring({
   // on a 6-slot circle so neighbours stay readable at ±60°.
   const step = (Math.PI * 2) / (n <= 3 ? 6 : n);
 
-  // No header row: the focused card plus its peeking neighbours already
-  // show where you are in the list, and the freed height goes to the board.
+  // No header row and no drag hint: the focused card, its peeking
+  // neighbours and the oval track under them already say "this goes
+  // round" without words.
   return (
-    <div>
+    <div className="w-full">
       <div
         role="group"
         aria-label={`${title} keyring. Drag to rotate, tap the focused option to choose it.`}
@@ -2290,6 +2298,21 @@ function Keyring({
           if (e.key === "ArrowLeft") { e.preventDefault(); rotate(-1); }
         }}
       >
+        {/* Ground: a soft shadowed oval the cards hover over, with a
+            dashed elliptical track inside it — the circular pattern
+            made visible, and the surface each card's drop shadow
+            falls on as the ring turns. */}
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-0 left-1/2 h-16 w-[94%] -translate-x-1/2 rounded-[50%] blur-[3px]"
+          style={{
+            background: "radial-gradient(ellipse at center, rgba(29,58,44,0.30) 0%, rgba(29,58,44,0.16) 55%, transparent 72%)",
+          }}
+        />
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-2 left-1/2 h-12 w-[86%] -translate-x-1/2 rounded-[50%] border border-dashed border-[var(--ink-panel)]/30"
+        />
         {items.map((item, i) => {
           let rel = ((i - ringFloat) % n + n) % n;
           if (rel > n / 2) rel -= n;
@@ -2302,6 +2325,11 @@ function Keyring({
           const scale = Math.max(0.58, 1 - 0.22 * Math.abs(rel));
           const opacity = Math.max(0.72, 1 - 0.12 * Math.abs(rel));
           const focused = Math.abs(rel) < 0.5;
+          // Light from above: the nearer a card is to the front of the
+          // ring, the longer and darker the shadow it drops onto the
+          // oval ground; far-side cards barely shadow at all. It
+          // tracks rel continuously, so shadows sweep as you drag.
+          const shadowDepth = Math.max(0, 1 - Math.abs(rel) * 0.28);
           return (
             <button
               key={item.id}
@@ -2315,7 +2343,7 @@ function Keyring({
                 if (!focused) { bringTo(i); return; }
                 if (!item.disabled) item.onChoose();
               }}
-              className={`absolute left-1/2 top-1/2 flex h-[92px] w-[min(196px,58vw)] flex-col items-center justify-center rounded-2xl px-3 pb-2 pt-3.5 text-center shadow-md ${
+              className={`absolute left-1/2 top-1/2 flex h-[92px] w-[min(196px,58vw)] flex-col items-center justify-center rounded-2xl px-3 pb-2 pt-3.5 text-center ${
                 dragging ? "" : "transition-[transform,opacity,background-color] duration-300 ease-out motion-reduce:transition-none"
               } ${
                 focused
@@ -2324,6 +2352,7 @@ function Keyring({
               }`}
               style={{
                 transform: `translate(-50%,-50%) translate(calc(${sin.toFixed(3)} * min(146px, 38vw)), ${y.toFixed(1)}px) rotate(${(rel * 6).toFixed(1)}deg) scale(${scale.toFixed(3)})`,
+                filter: `drop-shadow(0 ${(7 + 9 * shadowDepth).toFixed(1)}px ${(6 + 9 * shadowDepth).toFixed(1)}px rgba(29,43,33,${(0.14 + 0.16 * shadowDepth).toFixed(2)}))`,
                 opacity: item.disabled && focused ? 0.75 : opacity,
                 zIndex: 30 - Math.round(Math.abs(rel) * 8),
                 pointerEvents: Math.abs(rel) > 1.6 ? "none" : "auto",
@@ -2357,9 +2386,6 @@ function Keyring({
           );
         })}
       </div>
-      <p className="mt-0.5 text-center text-[10px] font-semibold text-[var(--ink-panel)]/55">
-        Drag the ring to rotate · tap the focused key to choose
-      </p>
     </div>
   );
 }
