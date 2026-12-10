@@ -1,0 +1,177 @@
+@import "tailwindcss";
+@import "tailwindcss-safe-area";
+
+@theme {
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+  --text-sm: 14px;
+  --text-sm--line-height: 20px;
+  --text-base: 16px;
+  --text-base--line-height: 24px;
+  --text-lg: 18px;
+  --text-lg--line-height: 28px;
+  --text-xl: 20px;
+  --text-xl--line-height: 28px;
+  --text-2xl: 24px;
+  --text-2xl--line-height: 32px;
+  --text-3xl: 30px;
+  --text-3xl--line-height: 36px;
+}
+
+:root {
+  color-scheme: light;
+  --bg: #b7c3ae;
+  --surface: #f7f2e4;
+  --surface-2: #efe7d2;
+  --ink-panel: #1d3a2c;
+  --text: #1d2b21;
+  --dim: #5c6a5e;
+  --border: #d8cfb8;
+  --accent: #2e6b4f;
+  --on-accent: #f7f2e4;
+  --amber: #c77414;
+  --danger: #b3392e;
+  --chip-idle: #a9b6a0;
+  --radius: 18px;
+  --space-surface: var(--surface);
+  --space-surface-alt: var(--surface-2);
+  --space-muted: var(--dim);
+  --space-border: var(--border);
+  --space-accent: var(--accent);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #22301f;
+    --surface: #f1ead6;
+    --surface-2: #e6dcc2;
+    --ink-panel: #14261c;
+    --text: #1d2b21;
+    --dim: #5c6a5e;
+    --border: #cfc3a6;
+    --accent: #2e6b4f;
+    --chip-idle: #3a4a38;
+  }
+}
+
+.font-display {
+  font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
+}
+
+/* Sprites animate frame-by-frame in sprites.tsx (stepped 8-12 FPS holds);
+   CSS only grounds them with a soft drop shadow. */
+.sprite {
+  display: inline-block;
+  line-height: 0;
+  filter: drop-shadow(0 3px 2px rgba(29, 43, 33, 0.35));
+}
+
+@keyframes float-up {
+  0% { opacity: 0; transform: translateY(6px) scale(0.9); }
+  18% { opacity: 1; transform: translateY(0) scale(1.08); }
+  100% { opacity: 0; transform: translateY(-26px) scale(1); }
+}
+.float-pop { animation: float-up 1.15s ease-out forwards; }
+
+@keyframes sheet-up {
+  from { transform: translateY(28px); opacity: 0.4; }
+  to { transform: translateY(0); opacity: 1; }
+}
+.sheet-up { animation: sheet-up 0.22s ease-out; }
+
+/* Turn-change beat: the enemy-turn banner slides in as priority passes.
+   Transform only — opacity in this game encodes distance from the
+   highlighted option, so nothing else fades arbitrarily. */
+@keyframes turn-banner {
+  from { transform: translateY(10px) scale(0.98); }
+  to { transform: translateY(0) scale(1); }
+}
+.turn-banner { animation: turn-banner 0.35s ease-out; }
+
+/* A new game-chat line lands at the bottom of the feed; earlier lines
+   shift up above it and fade toward the characters. */
+@keyframes chat-line-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.chat-line { animation: chat-line-in 0.25s ease-out; }
+
+/* Menu stack buttons slide out from the collapsed MENU button. Transform
+   only — every button is at full opacity, always. */
+@keyframes stack-in {
+  from { transform: translateY(6px); }
+  to { transform: translateY(0); }
+}
+.stack-in { animation: stack-in 0.18s ease-out backwards; }
+
+/* Campfire scene loop: stepped pixel flicker on the flames, smoke and
+   steam rising, the split log popping, the bedroll unrolling and
+   rolling back. Ambient only — no mechanics hang off any of it. */
+@keyframes camp-flame {
+  0%, 100% { transform: scaleY(1) skewX(0deg); }
+  25% { transform: scaleY(1.07) skewX(-2.5deg); }
+  50% { transform: scaleY(0.94) skewX(2deg); }
+  75% { transform: scaleY(1.04) skewX(1deg); }
+}
+.camp-flame {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: camp-flame 0.9s steps(2, end) infinite;
+}
+.camp-flame-mid { animation-duration: 0.7s; animation-delay: 0.15s; }
+.camp-flame-core { animation-duration: 0.55s; animation-delay: 0.3s; }
+.camp-torch-flame {
+  transform-origin: 50% 100%;
+  animation: camp-flame 0.8s steps(2, end) infinite;
+}
+@keyframes camp-smoke {
+  0% { transform: translateY(0) scale(0.7); opacity: 0; }
+  30% { opacity: 0.8; }
+  100% { transform: translateY(-16px) translateX(5px) scale(1.25); opacity: 0; }
+}
+.camp-smoke {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: camp-smoke 2.8s ease-out infinite;
+}
+.camp-smoke-late { animation-delay: 1.4s; }
+@keyframes camp-steam {
+  0% { transform: translate(-50%, 0) scaleY(0.6); opacity: 0; }
+  35% { opacity: 0.95; }
+  100% { transform: translate(-30%, -12px) scaleY(1.3); opacity: 0; }
+}
+.camp-steam { animation: camp-steam 1.8s ease-out infinite; }
+@keyframes camp-log-split {
+  0%, 55%, 100% { transform: translate(-50%, 0) rotate(0deg); opacity: 0; }
+  62% { opacity: 1; }
+  78% { transform: translate(6px, -16px) rotate(38deg); opacity: 1; }
+  92% { transform: translate(14px, 2px) rotate(70deg); opacity: 0; }
+}
+.camp-log-split { animation: camp-log-split 2.8s ease-out infinite; }
+/* Camp day: a walking bob while a hero crosses the clearing, and a
+   drifting z while they sleep. The day itself (setup, night, pack-up)
+   is choreographed in App.tsx; these are just the small loops. */
+@keyframes camp-walk {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+.camp-walk { animation: camp-walk 0.42s steps(2, end) infinite; }
+@keyframes camp-zzz {
+  0% { transform: translate(0, 0) scale(0.7); opacity: 0; }
+  30% { opacity: 0.9; }
+  100% { transform: translate(7px, -16px) scale(1.15); opacity: 0; }
+}
+.camp-zzz { animation: camp-zzz 2.6s ease-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .float-pop, .sheet-up, .turn-banner, .chat-line, .stack-in, .camp-flame, .camp-torch-flame, .camp-smoke, .camp-steam, .camp-log-split, .camp-walk, .camp-zzz {
+    animation: none;
+  }
+}
+
+@layer base {
+  button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) {
+    min-height: 2.25rem;
+  }
+}
